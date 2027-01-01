@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <main class="app">
+            <h1>Marks Tracker</h1>
+            <p> Show data with <b>forEach</b></p>
+            
+            <form id="form" class="form">
+                <input type="text" name="name" id="name" placeholder="Student Name">
+                <input type="number" name="marks" id="marks" placeholder="Marks" min="0" max="100">
+                <button type="submit">Add</button>
+            </form>
+            
+            <p class="error" id="error"></p>
+
+            <div class="tools">
+                <input type="text" id="search" placeholder="Search Name...">
+                <button type="button" class="secondary" id="SortName">Sort A to Z</button>
+                <button type="button" class="secondary" id="SortMarks">Top Marks First</button>
+            </div>
+
+            <ul id="list"></ul>
+
+            <h2>Class Statistics</h2>
+            <div class="stats">
+                <div class ="stat"><b id="statTotal">0</b><span> Students </span></div>
+                <div class ="stat"><b id="statAvg">0</b><span> Average</span></div>
+                <div class ="stat"><b id="statTopper">0</b><span> Topper</span></div>
+                <div class ="stat"><b id="statPassRate">0</b><span> Pass Rate</span></div>
+            </div>
+        </main>
+
+
+        <script>
+            //Data
+            let students =[
+                { id:1,name:"FAIZ", marks: 98 },
+                { id:2,name:"Zunaid", marks: 81 },
+                { id:3,name:"ARBAZ", marks: 35 },
+                { id:4,name:"Saiyaz", marks: 75 },
+            ];
+
+            const pass=40;
+            const list = document.getElementById("list");
+            const form = document.getElementById("form");
+            const nameInput=document.getElementById("name");
+            const marksInput=document.getElementById("marks");
+            const errorEl=document.getElementById("error");
+            const searchEl = document.getElementById("search");
+
+            function render()
+            {
+              list.innerHTML ="";
+
+              const keyword = searchEl.value.trim().toLowerCase();
+              const visible = students.filter(s=> s.name.toLowerCase().includes(keyword));
+
+              list.innerHTML="";
+
+              if(visible.length===0)
+              {
+                list.innerHTML="<li class='empty'>No students found</li>";
+              }
+
+              visible.forEach(s => {
+                const li = document.createElement("li");
+                const passed = s.marks>=pass;
+
+                const name = document.createElement("span");
+                name.className = 'name';
+                name.textContent = s.name;
+
+                const marks = document.createElement("span");
+                marks.className = 'marks';
+                marks.textContent = s.marks;
+
+                const result = document.createElement("span");
+                result.className = 'result   '+ (passed ? 'pass' : 'fail');
+                result.textContent = passed ? 'Pass' : 'Fail';
+
+
+                const del = document.createElement("button");
+                del.className = "delete";
+                del.textContent ="X";
+                del.addEventListener("click", ()=>deleteStudent(s.id));
+
+                li.appendChild(name);
+                li.appendChild(marks);
+                li.appendChild(result);
+                li.appendChild(del);
+                list.appendChild(li);
+
+});
+            renderStats();
+}
+
+            function renderStats() {
+                //total number of students
+                const total=students.length;
+
+                //avg marks of all students
+                const sum = students.reduce((acc, s) =>s.marks+acc, 0);
+                const avg = total ? (sum/total).toFixed(1) : 0;
+
+                //topper student
+                const topper = total ? students.reduce((best,s)=>(s.marks>best.marks?s:best)): null;
+
+                //pass rate
+                const passCount = students.filter(s=> s.marks>=pass).length;
+                const passRate = total ? Math.round((passCount/total)*100): 0;
+
+                document.getElementById("statTotal").textContent = total;
+                document.getElementById("statAvg").textContent = avg;
+                document.getElementById("statTopper").textContent =topper.name;
+                document.getElementById("statPassRate").textContent = passRate + "%";
+            }
+
+            function addStudent(name, marks)
+            {
+            students.push({ id: Date.now(), name: name, marks: marks });
+            }
+
+        //delete : filter keeps every student except the one with the given id
+            
+        function deleteStudent(id)
+        {
+            students = students.filter(s=> s.id !== id);
+            render();
+        }
+
+            form.addEventListener("submit", (e)=>{
+                e.preventDefault();
+
+                const name = nameInput.value.trim();
+                const marks = marksInput.value.trim();
+                if(name.length<3)
+                {
+                    errorEl.textContent = "Name must be at least 3 characters";
+                    return;
+                }
+
+                if(marks==="" || marks<0 || marks>100)
+                {
+                    errorEl.textContent = "Marks must be between 0 and 100";
+                    return;
+                }
+
+                addStudent(name,marks);
+                form.reset();
+                errorEl.textContent = "";
+                render();
+            });
+  
+
+            searchEl.addEventListener("input", render);
+
+            document.getElementById("SortName").addEventListener("click", ()=>{
+                students.sort((a,b)=> a.name.localeCompare(b.name));
+                render();
+            })
+
+            document.getElementById("SortMarks").addEventListener("click", ()=>{
+                students.sort((a,b)=> b.marks - a.marks);
+                render();
+            });
+                     
+            
+render();
+        </script>
+
+</body>
+</html>
